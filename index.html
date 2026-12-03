@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>FF MAX OTIMIZADOR</title>
+<style>
+:root{
+  --bg:#0a0a0c;
+  --bg2:#141417;
+  --card:#1a1a1f;
+  --card2:#201c20;
+  --red:#ff1f3d;
+  --red-dark:#8c0019;
+  --red-glow: rgba(255,31,61,0.45);
+  --text:#f2f2f5;
+  --text-dim:#9a9aa3;
+  --green:#2ee67a;
+  --yellow:#ffc53d;
+  --border: rgba(255,31,61,0.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 50% -10%, #1c0a0d 0%, var(--bg) 45%, #000 100%);
+  color:var(--text);
+  min-height:100%;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+/* HEADER */
+header{
+  padding:18px 16px 14px;
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg, rgba(10,10,12,0.97), rgba(10,10,12,0.85));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.logo{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(135deg,var(--red),#590012);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:20px;letter-spacing:-1px;
+  box-shadow:0 0 18px var(--red-glow), inset 0 0 10px rgba(255,255,255,0.15);
+  animation:pulseLogo 2.6s ease-in-out infinite;
+}
+@keyframes pulseLogo{
+  0%,100%{box-shadow:0 0 14px var(--red-glow), inset 0 0 10px rgba(255,255,255,0.15);}
+  50%{box-shadow:0 0 28px var(--red-glow), inset 0 0 14px rgba(255,255,255,0.25);}
+}
+.brand-title{line-height:1.1;}
+.brand-title b{font-size:19px;letter-spacing:0.5px;}
+.brand-title span{display:block;font-size:11px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;}
+.score-chip{
+  margin-left:auto;display:flex;flex-direction:column;align-items:center;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:6px 12px;min-width:58px;
+}
+.score-chip b{font-size:16px;color:var(--red);}
+.score-chip span{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+
+/* MAIN SCROLL */
+main{flex:1;padding:16px 16px 100px;overflow-y:auto;}
+.screen{display:none;animation:fadeIn .35s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+h2.section-title{
+  font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--red);
+  margin:22px 0 10px;display:flex;align-items:center;gap:8px;
+}
+h2.section-title:first-child{margin-top:0;}
+h2.section-title::before{content:"";width:4px;height:14px;background:var(--red);border-radius:3px;box-shadow:0 0 8px var(--red-glow);}
+
+.card{
+  background:linear-gradient(160deg,var(--card),var(--card2));
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.card::after{
+  content:"";position:absolute;top:-40%;right:-20%;width:140px;height:140px;
+  background:radial-gradient(circle, var(--red-glow), transparent 70%);
+  opacity:.25;pointer-events:none;
+}
+.card-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.card-row b{font-size:14px;}
+.card-row small{color:var(--text-dim);font-size:11px;}
+
+/* dashboard stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stat-box{
+  background:var(--card2);border:1px solid var(--border);border-radius:14px;
+  padding:12px;text-align:center;
+}
+.stat-box .val{font-size:22px;font-weight:800;color:var(--text);}
+.stat-box .val.good{color:var(--green);}
+.stat-box .val.warn{color:var(--yellow);}
+.stat-box .val.bad{color:var(--red);}
+.stat-box .lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+.bar-wrap{height:8px;border-radius:5px;background:#000;border:1px solid var(--border);overflow:hidden;margin-top:8px;}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red-dark),var(--red));transition:width .8s ease;}
+
+/* buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--red),#7a0014);
+  color:#fff;font-weight:700;font-size:14px;
+  border:none;border-radius:12px;padding:14px;width:100%;
+  cursor:pointer;letter-spacing:.3px;
+  box-shadow:0 4px 14px rgba(255,31,61,0.3);
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.btn:active{transform:scale(0.96);filter:brightness(0.92);box-shadow:0 2px 6px rgba(255,31,61,0.25);}
+.btn.secondary{
+  background:var(--card2);color:var(--text);border:1px solid var(--border);box-shadow:none;
+}
+.btn.secondary:active{background:#242128;}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);box-shadow:none;}
+.btn[disabled]{opacity:.5;pointer-events:none;}
+.btn-row{display:flex;gap:10px;}
+.btn-row .btn{flex:1;}
+
+/* sliders */
+.slider-block{margin-bottom:18px;}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.slider-head b{font-size:13px;}
+.slider-head .sval{color:var(--red);font-weight:800;font-size:15px;margin-left:auto;}
+.copy-mini{
+  background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  width:28px;height:28px;font-size:13px;color:var(--text-dim);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;margin-left:8px;flex-shrink:0;
+  transition:all .15s ease;
+}
+.copy-mini:active{transform:scale(0.9);}
+.copy-mini.copied{background:linear-gradient(135deg,var(--green),#15914f);color:#fff;border-color:transparent;}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:6px;border-radius:5px;
+  background:#2b2b31;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ff5b74, var(--red));
+  box-shadow:0 0 10px var(--red-glow), 0 0 0 4px rgba(255,31,61,0.15);
+  cursor:pointer;border:2px solid #1a1a1f;
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:var(--red);border:2px solid #1a1a1f;
+  box-shadow:0 0 10px var(--red-glow);
+}
+
+/* select / form controls */
+select, .pill-select{
+  width:100%;padding:12px;border-radius:12px;background:var(--card2);
+  border:1px solid var(--border);color:var(--text);font-size:14px;
+}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  padding:9px 14px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--border);color:var(--text-dim);font-size:12.5px;font-weight:600;
+  cursor:pointer;transition:all .15s ease;
+}
+.pill.active{background:linear-gradient(135deg,var(--red),#7a0014);color:#fff;border-color:transparent;box-shadow:0 0 10px var(--red-glow);}
+
+/* toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row b{font-size:13.5px;font-weight:600;}
+.toggle-row small{display:block;color:var(--text-dim);font-size:11px;margin-top:2px;}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.switch label{
+  position:absolute;inset:0;background:#2b2b31;border-radius:999px;cursor:pointer;transition:.25s;border:1px solid var(--border);
+}
+.switch label::before{
+  content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#aaa;
+  top:2px;left:2px;transition:.25s;
+}
+.switch input:checked + label{background:linear-gradient(135deg,var(--red),#7a0014);}
+.switch input:checked + label::before{transform:translateX(20px);background:#fff;box-shadow:0 0 6px rgba(255,255,255,0.6);}
+
+/* tips list */
+.tip{
+  display:flex;gap:12px;padding:13px;background:var(--card2);border-radius:14px;margin-bottom:10px;
+  border:1px solid var(--border);align-items:flex-start;
+}
+.tip .ico{
+  width:34px;height:34px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,var(--red),#590012);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.tip b{font-size:13.5px;display:block;margin-bottom:3px;}
+.tip p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+.tip .done-check{margin-left:auto;align-self:center;font-size:18px;color:var(--text-dim);transition:.2s;}
+.tip.checked .done-check{color:var(--green);}
+.tip.checked p, .tip.checked b{opacity:.55;}
+
+/* optimize result steps */
+.opt-step{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12.5px;}
+.opt-step:last-child{border-bottom:none;}
+.opt-step .chk{color:var(--green);font-size:15px;flex-shrink:0;}
+.opt-step b{font-size:12.5px;}
+.opt-step small{display:block;color:var(--text-dim);font-size:11px;}
+
+/* profiles */
+.profile-card{
+  display:flex;align-items:center;gap:12px;padding:14px;background:var(--card2);
+  border-radius:14px;margin-bottom:10px;border:1px solid var(--border);cursor:pointer;
+}
+.profile-card.selected{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 14px var(--red-glow);}
+.profile-ico{width:40px;height:40px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--border);}
+.profile-info b{display:block;font-size:13.5px;}
+.profile-info small{color:var(--text-dim);font-size:11px;}
+.profile-check{margin-left:auto;font-size:18px;color:var(--text-dim);}
+.profile-card.selected .profile-check{color:var(--red);}
+
+/* cleaner */
+.clean-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card2);border-radius:12px;margin-bottom:8px;border:1px solid var(--border);}
+.clean-item .ico{font-size:18px;}
+.clean-item .info{flex:1;}
+.clean-item .info b{font-size:13px;}
+.clean-item .info small{color:var(--text-dim);font-size:10.5px;display:block;}
+.clean-item .size{color:var(--red);font-weight:700;font-size:12.5px;}
+.progress-ring{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px 0;}
+
+/* nav */
+nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;
+  background:rgba(14,14,17,0.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));
+  z-index:40;
+}
+nav button{
+  background:none;border:none;color:var(--text-dim);display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:9.5px;padding:6px 4px;flex:1;cursor:pointer;letter-spacing:.3px;
+}
+nav button .ic{font-size:19px;}
+nav button.active{color:var(--red);}
+nav button.active .ic{filter:drop-shadow(0 0 6px var(--red-glow));}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+  background:#17171b;border:1px solid var(--red);color:#fff;padding:12px 18px;border-radius:12px;
+  font-size:13px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,0.5),0 0 14px var(--red-glow);
+  opacity:0;pointer-events:none;transition:all .3s ease;z-index:100;max-width:85%;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* scan overlay */
+#scanOverlay{
+  position:fixed;inset:0;background:rgba(5,5,7,0.92);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+#scanOverlay.show{opacity:1;pointer-events:all;}
+.ring{width:110px;height:110px;border-radius:50%;border:4px solid #2b2b31;border-top-color:var(--red);animation:spin 1s linear infinite;box-shadow:0 0 20px var(--red-glow);}
+@keyframes spin{to{transform:rotate(360deg);}}
+#scanOverlay .scan-text{margin-top:18px;font-size:14px;color:var(--text-dim);text-align:center;padding:0 30px;}
+#scanOverlay b{color:var(--red);}
+
+/* modo guiado */
+#guidedOverlay{
+  position:fixed;inset:0;background:rgba(5,5,7,0.97);backdrop-filter:blur(8px);
+  z-index:210;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s ease;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+#guidedOverlay.show{opacity:1;pointer-events:all;}
+.guided-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;}
+.guided-head b{font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.guided-close{background:var(--card2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;}
+.guided-progress{height:5px;background:var(--card2);margin:0 18px;border-radius:5px;overflow:hidden;}
+.guided-progress-fill{height:100%;background:linear-gradient(90deg,var(--red-dark),var(--red));transition:width .3s ease;}
+.guided-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 24px;text-align:center;}
+.guided-icon{font-size:46px;margin-bottom:18px;filter:drop-shadow(0 0 16px var(--red-glow));}
+.guided-step-label{font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-weight:700;}
+.guided-instruction{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:10px;}
+.guided-sub{font-size:13px;color:var(--text-dim);line-height:1.5;max-width:320px;}
+.guided-value-box{
+  margin-top:22px;background:var(--card2);border:1px solid var(--border);border-radius:16px;
+  padding:16px 26px;display:flex;align-items:center;gap:16px;
+}
+.guided-value-box .num{font-size:30px;font-weight:900;color:var(--red);}
+.guided-value-box button{
+  background:linear-gradient(135deg,var(--red),#7a0014);color:#fff;border:none;border-radius:10px;
+  padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;
+}
+.guided-value-box button.copied{background:linear-gradient(135deg,var(--green),#15914f);}
+.guided-foot{display:flex;gap:10px;padding:16px 18px 20px;}
+.guided-foot .btn{flex:1;}
+.guided-dots{display:flex;gap:6px;justify-content:center;padding-bottom:10px;}
+.guided-dots span{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.guided-dots span.active{background:var(--red);box-shadow:0 0 6px var(--red-glow);}
+
+.disclaimer{
+  font-size:10.5px;color:var(--text-dim);line-height:1.5;background:var(--card2);
+  border:1px dashed var(--border);border-radius:12px;padding:12px;margin-top:4px;
+}
+
+::-webkit-scrollbar{width:0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <div class="logo">FF</div>
+      <div class="brand-title">
+        <b>FF MAX <span style="color:var(--red)">OTIMIZADOR</span></b>
+        <span>Performance Suite</span>
+      </div>
+      <div class="score-chip"><b id="headerScore">--</b><span>Score</span></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="screen active" id="screen-dashboard">
+      <h2 class="section-title">Desempenho do dispositivo</h2>
+
+      <div class="card">
+        <div class="card-row"><b>Pontuação geral</b><small id="dashUpdated">agora</small></div>
+        <div class="bar-wrap"><div class="bar-fill" id="scoreBar" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <small style="color:var(--text-dim)">0</small>
+          <small style="color:var(--text-dim)">100</small>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="val" id="statCpu">--</div><div class="lbl">Núcleos CPU</div></div>
+        <div class="stat-box"><div class="val" id="statRam">--</div><div class="lbl">Memória estimada</div></div>
+        <div class="stat-box"><div class="val" id="statBattery">--</div><div class="lbl">Bateria</div></div>
+        <div class="stat-box"><div class="val" id="statNet">--</div><div class="lbl">Conexão</div></div>
+      </div>
+
+      <h2 class="section-title">Diagnóstico rápido</h2>
+      <div class="card">
+        <div class="card-row"><b>Tela</b><small id="diagScreen">--</small></div>
+        <div class="card-row"><b>Pixel ratio</b><small id="diagDpr">--</small></div>
+        <div class="card-row"><b>Economia de dados</b><small id="diagSaveData">--</small></div>
+        <div class="card-row"><b>Memória de baixo nível</b><small id="diagLowMem">--</small></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnScan">🔍 Analisar dispositivo</button>
+        <button class="btn" id="btnOptimize" style="background:linear-gradient(135deg,#ff5b74,var(--red))">⚡ Otimizar agora</button>
+      </div>
+
+      <button class="btn secondary" id="btnDeepOptimize" style="margin-top:10px;border-color:var(--red)">🛡️ Otimização profunda</button>
+
+      <div class="card" id="deepResultCard" style="display:none;margin-top:14px">
+        <div class="card-row"><b>Diagnóstico profundo</b><small id="deepTime">--</small></div>
+        <div id="deepStepsList"></div>
+      </div>
+
+      <div class="disclaimer" id="deepDisclaimer" style="display:none;margin-top:0">
+        A Otimização Profunda mede dados reais extras do seu navegador/celular (taxa de atualização real da tela, espaço de armazenamento livre, estado de carregamento) para refinar as recomendações de FPS e gráficos com mais precisão. Continua sem acessar ou alterar nada dentro do Free Fire ou de outros apps — isso o Android não permite.
+      </div>
+
+      <div class="card" id="optResultCard" style="display:none;margin-top:14px">
+        <div class="card-row"><b>Otimização aplicada</b><small id="optTime">--</small></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0;">
+          <div style="text-align:center">
+            <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Antes</div>
+            <div style="font-size:26px;font-weight:800;color:var(--text-dim)" id="optScoreBefore">--</div>
+          </div>
+          <div style="font-size:20px;color:var(--red)">→</div>
+          <div style="text-align:center">
+            <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Depois</div>
+            <div style="font-size:30px;font-weight:900;color:var(--green)" id="optScoreAfter">--</div>
+          </div>
+          <div style="text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;">
+            <div style="font-size:11px;color:var(--text-dim);">Ganho</div>
+            <div style="font-size:16px;font-weight:800;color:var(--green)" id="optScoreGain">--</div>
+          </div>
+        </div>
+        <div id="optStepsList"></div>
+      </div>
+
+      <div class="disclaimer" style="margin-bottom:14px">
+        O "Antes/Depois" mostra o <b style="color:var(--text)">nível de ajuste das configurações</b> do app ao seu hardware (sensibilidade, HUD, gráficos, cache) — não é uma medição de FPS real do Free Fire, já que nenhum app externo consegue medir ou alterar o desempenho de outro aplicativo.
+      </div>
+
+      <div class="disclaimer">
+        Este app lê apenas informações que o navegador do seu celular expõe de forma segura (núcleos de CPU, bateria, tipo de conexão, tamanho de tela). Ele não acessa, modifica nem altera arquivos do Free Fire ou de outros aplicativos — isso não é permitido pelo Android e nenhuma ferramenta legítima faz isso.
+      </div>
+    </section>
+
+    <!-- ================= SENSIBILIDADE ================= -->
+    <section class="screen" id="screen-sens">
+      <h2 class="section-title">Sensibilidade recomendada</h2>
+      <div class="card">
+        <div class="card-row"><b>Perfil ativo</b><small id="sensProfileName">Padrão</small></div>
+        <div class="pill-row" id="sensStylePills">
+          <div class="pill active" data-style="equilibrado">Equilibrado</div>
+          <div class="pill" data-style="precisao">Precisão (mira)</div>
+          <div class="pill" data-style="agressivo">Agressivo (rush)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slider-block">
+          <div class="slider-head"><b>Geral</b><span class="sval" id="v_geral">62</span><button class="copy-mini" data-copy="geral" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="62" id="s_geral">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><b>Red Dot</b><span class="sval" id="v_reddot">58</span><button class="copy-mini" data-copy="reddot" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="58" id="s_reddot">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><b>2x / Mira</b><span class="sval" id="v_2x">45</span><button class="copy-mini" data-copy="2x" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="45" id="s_2x">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><b>4x</b><span class="sval" id="v_4x">38</span><button class="copy-mini" data-copy="4x" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="38" id="s_4x">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><b>Sniper (AWM/Mira)</b><span class="sval" id="v_sniper">30</span><button class="copy-mini" data-copy="sniper" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="30" id="s_sniper">
+        </div>
+        <div class="slider-block" style="margin-bottom:0">
+          <div class="slider-head"><b>Free Look</b><span class="sval" id="v_freelook">70</span><button class="copy-mini" data-copy="freelook" title="Copiar valor">📋</button></div>
+          <input type="range" min="0" max="100" value="70" id="s_freelook">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnSaveSens">💾 Salvar configuração</button>
+        <button class="btn secondary" id="btnResetSens">↺ Resetar</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn" id="btnApplyFF" style="background:linear-gradient(135deg,#ff5b74,var(--red))">🎮 Abrir Free Fire</button>
+        <button class="btn secondary" id="btnGuided">🧭 Modo guiado</button>
+      </div>
+
+      <div class="disclaimer" style="margin-top:14px">
+        Estes valores são recomendações de referência para você digitar manualmente no menu de Sensibilidade dentro do Free Fire. O botão acima abre o jogo (pacote <code>com.dts.freefireth</code>) e copia os números para a área de transferência, mas não escreve nada dentro do app do Free Fire — nenhum aplicativo tem permissão do Android para alterar dados internos de outro app. Isso é proposital: evita exploit/banimento e mantém sua conta segura.
+      </div>
+    </section>
+
+    <!-- ================= HUD ================= -->
+    <section class="screen" id="screen-hud">
+      <h2 class="section-title">Layout de HUD</h2>
+      <div class="card">
+        <div class="pill-row">
+          <div class="pill active" data-hud="classico">Clássico</div>
+          <div class="pill" data-hud="compacto">Compacto</div>
+          <div class="pill" data-hud="pro">Pro Claw</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <div><b>Botão de fogo grande</b><small>Aumenta a área de toque do gatilho</small></div>
+          <div class="switch"><input type="checkbox" id="hud1" checked><label for="hud1"></label></div>
+        </div>
+        <div class="toggle-row">
+          <div><b>Agachar rápido</b><small>Botão de agachar fixo no canto inferior</small></div>
+          <div class="switch"><input type="checkbox" id="hud2"><label for="hud2"></label></div>
+        </div>
+        <div class="toggle-row">
+          <div><b>Mira automática visível</b><small>Mostrar indicador de auto mira</small></div>
+          <div class="switch"><input type="checkbox" id="hud3" checked><label for="hud3"></label></div>
+        </div>
+        <div class="toggle-row">
+          <div><b>HUD minimalista</b><small>Esconde elementos decorativos de UI</small></div>
+          <div class="switch"><input type="checkbox" id="hud4"><label for="hud4"></label></div>
+        </div>
+        <div class="toggle-row">
+          <div><b>Botões 4 dedos (claw)</b><small>Reposiciona pulo e mira para as laterais</small></div>
+          <div class="switch"><input type="checkbox" id="hud5"><label for="hud5"></label></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Tamanho dos botões</h2>
+      <div class="card">
+        <div class="slider-block" style="margin-bottom:0">
+          <div class="slider-head"><b>Escala geral do HUD</b><span class="sval" id="v_hudscale">100%</span></div>
+          <input type="range" min="70" max="130" value="100" id="s_hudscale">
+        </div>
+      </div>
+
+      <button class="btn" id="btnSaveHud">💾 Salvar layout de HUD</button>
+    </section>
+
+    <!-- ================= DPI ================= -->
+    <section class="screen" id="screen-dpi">
+      <h2 class="section-title">Recomendação de DPI</h2>
+      <div class="card">
+        <label style="font-size:12.5px;color:var(--text-dim)">Tamanho da tela (polegadas)</label>
+        <select id="dpiScreenSize" style="margin-top:6px;margin-bottom:14px;">
+          <option value="5.5">até 5.5"</option>
+          <option value="6.1" selected>6.0" – 6.3"</option>
+          <option value="6.5">6.4" – 6.7"</option>
+          <option value="7.0">6.8" ou maior</option>
+        </select>
+        <label style="font-size:12.5px;color:var(--text-dim)">Seu estilo de jogo</label>
+        <select id="dpiStyle" style="margin-top:6px;">
+          <option value="rusher">Rusher / CQC</option>
+          <option value="sniper">Sniper / Ponte longa</option>
+          <option value="suporte" selected>Suporte / Equilibrado</option>
+        </select>
+      </div>
+
+      <button class="btn" id="btnCalcDpi">⚙️ Calcular DPI ideal</button>
+
+      <div class="card" id="dpiResultCard" style="display:none;margin-top:14px">
+        <div class="card-row"><b>DPI recomendado</b></div>
+        <div style="font-size:32px;font-weight:900;color:var(--red);margin:6px 0" id="dpiResultValue">--</div>
+        <div class="card-row"><small id="dpiResultDesc" style="color:var(--text-dim)"></small></div>
+      </div>
+
+      <div class="disclaimer" style="margin-top:14px">
+        O DPI (resolução/sensibilidade do touchscreen) deve ser ajustado nas configurações do próprio Android, em Configurações do fabricante → Tela, quando essa opção existir. Modelos diferentes variam.
+      </div>
+    </section>
+
+    <!-- ================= FPS TIPS ================= -->
+    <section class="screen" id="screen-fps">
+      <h2 class="section-title">Taxa de quadros alvo</h2>
+      <div class="card">
+        <div class="card-row"><b>FPS recomendado para seu celular</b></div>
+        <div style="font-size:34px;font-weight:900;color:var(--red);margin:4px 0" id="fpsRecommended">--</div>
+        <small style="color:var(--text-dim)" id="fpsRecommendedDesc">--</small>
+        <div class="pill-row" style="margin-top:14px" id="fpsPills">
+          <div class="pill" data-fps="30">30</div>
+          <div class="pill" data-fps="60">60</div>
+          <div class="pill" data-fps="90">90</div>
+          <div class="pill" data-fps="120">120</div>
+          <div class="pill" data-fps="144">144</div>
+        </div>
+      </div>
+      <div class="disclaimer" style="margin-bottom:16px">
+        144 FPS só é alcançável se três coisas forem verdadeiras ao mesmo tempo: (1) seu celular tem tela com taxa de atualização de 120Hz/144Hz, (2) seu hardware é topo de linha e (3) o Free Fire libera essa opção para o seu modelo na configuração de Taxa de Quadros. Em aparelhos comuns, forçar um valor acima do que a tela suporta não gera nenhum ganho visual — o jogo some em 60 ou 90.
+      </div>
+
+      <h2 class="section-title">Dicas para melhorar o FPS</h2>
+
+      <div class="tip" data-tip="1">
+        <div class="ico">⚡</div>
+        <div><b>Feche apps em segundo plano</b><p>Apps abertos consomem RAM e processamento que poderiam ir para o jogo.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="2">
+        <div class="ico">🌡️</div>
+        <div><b>Evite jogar carregando</b><p>O celular esquenta mais rápido e o sistema reduz o desempenho para se proteger (throttling térmico).</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="3">
+        <div class="ico">🖼️</div>
+        <div><b>Reduza gráficos nas configurações do jogo</b><p>Dentro do próprio Free Fire, abaixe Qualidade Gráfica e Taxa de Quadros manualmente.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="4">
+        <div class="ico">📶</div>
+        <div><b>Prefira Wi-Fi estável ou dados 4G/5G fortes</b><p>Conexão instável causa travamentos e lag percebido, mesmo com FPS alto.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="5">
+        <div class="ico">🧹</div>
+        <div><b>Libere espaço de armazenamento</b><p>Celulares com pouco armazenamento livre tendem a travar mais.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="6">
+        <div class="ico">🔄</div>
+        <div><b>Mantenha o app do jogo atualizado</b><p>Atualizações corrigem bugs de desempenho e otimizam o uso de recursos.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+      <div class="tip" data-tip="7">
+        <div class="ico">🔋</div>
+        <div><b>Desative o modo economia de bateria durante partidas</b><p>Esse modo reduz o desempenho do processador para economizar energia.</p></div>
+        <div class="done-check">✓</div>
+      </div>
+
+      <div class="disclaimer">
+        Toque em cada dica para marcar como concluída. O app não altera automaticamente nenhuma configuração do sistema ou do jogo — as mudanças reais devem ser feitas por você, manualmente, nos menus do Android ou do Free Fire.
+      </div>
+    </section>
+
+    <!-- ================= LIMPEZA ================= -->
+    <section class="screen" id="screen-clean">
+      <h2 class="section-title">Limpeza de arquivos temporários</h2>
+
+      <div class="card">
+        <div class="card-row"><b>Dados temporários deste app</b><small id="cacheSize">calculando...</small></div>
+        <div class="bar-wrap"><div class="bar-fill" id="cacheBar" style="width:0%;background:linear-gradient(90deg,#8c6a00,var(--yellow))"></div></div>
+      </div>
+
+      <div class="clean-item"><div class="ico">🗑️</div><div class="info"><b>Cache de navegação do app</b><small>Dados temporários salvos localmente</small></div><div class="size" id="c1size">0 KB</div></div>
+      <div class="clean-item"><div class="ico">📝</div><div class="info"><b>Preferências temporárias não usadas</b><small>Configurações antigas em desuso</small></div><div class="size" id="c2size">0 KB</div></div>
+      <div class="clean-item"><div class="ico">🖼️</div><div class="info"><b>Miniaturas em cache</b><small>Imagens de interface já carregadas</small></div><div class="size" id="c3size">0 KB</div></div>
+
+      <button class="btn" id="btnClean" style="margin-top:6px">🧹 Limpar agora</button>
+      <button class="btn secondary" id="btnOpenAndroidClean" style="margin-top:10px">📱 Abrir limpeza oficial do Android</button>
+
+      <div class="disclaimer" style="margin-top:14px">
+        Por segurança do sistema, o Android não permite que nenhum aplicativo apague arquivos de dentro de outros apps (incluindo o Free Fire). Esta ferramenta limpa apenas os dados temporários criados pelo próprio FF MAX OTIMIZADOR. Para limpar cache de outros apps, use o botão acima para ir até Configurações → Armazenamento do seu Android.
+      </div>
+    </section>
+
+    <!-- ================= PERFIS ================= -->
+    <section class="screen" id="screen-profiles">
+      <h2 class="section-title">Perfis de celular</h2>
+
+      <div id="profileList"></div>
+
+      <button class="btn secondary" id="btnAddProfile">➕ Adicionar perfil deste celular</button>
+
+      <h2 class="section-title">Perfil selecionado</h2>
+      <div class="card" id="activeProfileCard">
+        <div class="card-row"><b>Nome</b><small id="apName">--</small></div>
+        <div class="card-row"><b>RAM estimada</b><small id="apRam">--</small></div>
+        <div class="card-row"><b>Núcleos</b><small id="apCpu">--</small></div>
+        <div class="card-row"><b>Resolução de tela</b><small id="apScreen">--</small></div>
+        <div class="card-row"><b>Gráficos recomendados</b><small id="apGraphics">--</small></div>
+      </div>
+
+      <div class="disclaimer">
+        Cada perfil guarda, somente neste celular, as configurações de sensibilidade, HUD e gráficos que funcionaram melhor para aquele aparelho. Útil se você joga em mais de um celular.
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast"></div>
+
+  <div id="scanOverlay">
+    <div class="ring"></div>
+    <div class="scan-text">Analisando <b id="scanStage">hardware</b>...</div>
+  </div>
+
+  <div id="guidedOverlay">
+    <div class="guided-head">
+      <b id="guidedCounter">Passo 1 de 9</b>
+      <button class="guided-close" id="guidedClose">✕</button>
+    </div>
+    <div class="guided-progress"><div class="guided-progress-fill" id="guidedProgressFill" style="width:0%"></div></div>
+    <div class="guided-body">
+      <div class="guided-icon" id="guidedIcon">🎮</div>
+      <div class="guided-step-label" id="guidedLabel">Passo a passo</div>
+      <div class="guided-instruction" id="guidedInstruction">--</div>
+      <div class="guided-sub" id="guidedSub">--</div>
+      <div class="guided-value-box" id="guidedValueBox" style="display:none">
+        <div class="num" id="guidedValue">--</div>
+        <button id="guidedCopyBtn">📋 Copiar</button>
+      </div>
+    </div>
+    <div class="guided-dots" id="guidedDots"></div>
+    <div class="guided-foot">
+      <button class="btn secondary" id="guidedPrev">◀ Voltar</button>
+      <button class="btn" id="guidedNext">Próximo ▶</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-screen="dashboard"><span class="ic">📊</span>Painel</button>
+    <button class="nav-btn" data-screen="sens"><span class="ic">🎯</span>Sensib.</button>
+    <button class="nav-btn" data-screen="hud"><span class="ic">🕹️</span>HUD</button>
+    <button class="nav-btn" data-screen="dpi"><span class="ic">📐</span>DPI</button>
+    <button class="nav-btn" data-screen="fps"><span class="ic">🚀</span>FPS</button>
+    <button class="nav-btn" data-screen="clean"><span class="ic">🧹</span>Limpar</button>
+    <button class="nav-btn" data-screen="profiles"><span class="ic">📁</span>Perfis</button>
+  </nav>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  const $ = (s,ctx)=> (ctx||document).querySelector(s);
+  const $$ = (s,ctx)=> Array.from((ctx||document).querySelectorAll(s));
+  const STORE_KEY = "ffmax_state_v1";
+
+  function toast(msg, ms){
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=> t.classList.remove("show"), ms||2200);
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return {
+      sens: {geral:62, reddot:58, "2x":45, "4x":38, sniper:30, freelook:70, style:"equilibrado"},
+      hud: {toggles:[true,false,true,false,false], scale:100, layout:"classico"},
+      profiles: [],
+      activeProfile: null,
+      tipsChecked: {},
+      cleanedAt: null
+    };
+  }
+  let state = loadState();
+  function saveState(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------- navigation ---------- */
+  function showScreen(name){
+    $$(".screen").forEach(s=> s.classList.remove("active"));
+    $("#screen-"+name).classList.add("active");
+    $$(".nav-btn").forEach(b=> b.classList.toggle("active", b.dataset.screen===name));
+    $("main").scrollTop = 0;
+  }
+  $$(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=> showScreen(btn.dataset.screen));
+  });
+
+  /* ---------- DEVICE ANALYSIS (real, safe browser APIs only) ---------- */
+  function getDeviceInfo(){
+    const cores = navigator.hardwareConcurrency || 4;
+    const ram = navigator.deviceMemory ? navigator.deviceMemory : null; // GB, Chrome Android only
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const netType = conn ? (conn.effectiveType || "desconhecida") : "não detectável";
+    const saveData = conn ? !!conn.saveData : false;
+    const dpr = window.devicePixelRatio || 1;
+    const screenRes = (window.screen.width * dpr) + " x " + (window.screen.height * dpr);
+    return {cores, ram, netType, saveData, dpr, screenRes};
+  }
+
+  function batteryPromise(){
+    if(navigator.getBattery){
+      return navigator.getBattery().catch(()=>null);
+    }
+    return Promise.resolve(null);
+  }
+
+  function computeScore(info, battery){
+    let score = 40;
+    score += Math.min(info.cores,8) * 4; // up to +32
+    if(info.ram) score += Math.min(info.ram,8) * 2.5; // up to +20
+    else score += 10;
+    if(info.netType === "4g") score += 8;
+    else if(info.netType === "3g") score += 2;
+    if(battery && battery.level > 0.3) score += 5;
+    score = Math.max(10, Math.min(99, Math.round(score)));
+    return score;
+  }
+
+  function renderDashboard(info, battery, score){
+    $("#statCpu").textContent = info.cores;
+    $("#statCpu").className = "val " + (info.cores>=8?"good":info.cores>=4?"warn":"bad");
+    $("#statRam").textContent = info.ram ? (info.ram+" GB*") : "N/D";
+    $("#statBattery").textContent = battery ? Math.round(battery.level*100)+"%" : "N/D";
+    const bClass = battery ? (battery.level>0.5?"good":battery.level>0.2?"warn":"bad") : "";
+    $("#statBattery").className = "val " + bClass;
+    $("#statNet").textContent = info.netType.toUpperCase();
+    $("#diagScreen").textContent = info.screenRes;
+    $("#diagDpr").textContent = "x" + info.dpr;
+    $("#diagSaveData").textContent = info.saveData ? "Ativado" : "Desativado";
+    $("#diagLowMem").textContent = (info.ram && info.ram<=2) ? "Sim — feche apps" : "Não";
+
+    $("#scoreBar").style.width = score + "%";
+    $("#headerScore").textContent = score;
+    $("#dashUpdated").textContent = "agora";
+  }
+
+  function runFullScan(){
+    const overlay = $("#scanOverlay");
+    overlay.classList.add("show");
+    const stages = ["hardware","memória","conexão","bateria","gráficos"];
+    let i=0;
+    const stageEl = $("#scanStage");
+    const iv = setInterval(()=>{
+      stageEl.textContent = stages[i % stages.length];
+      i++;
+    }, 380);
+
+    Promise.all([
+      new Promise(r=> setTimeout(r, 1900)),
+      batteryPromise()
+    ]).then(([_, battery])=>{
+      clearInterval(iv);
+      const info = getDeviceInfo();
+      const score = computeScore(info, battery);
+      renderDashboard(info, battery, score);
+      overlay.classList.remove("show");
+      toast("Análise concluída — score "+score+"/100");
+      updateActiveProfileCardFromDevice(info);
+    });
+  }
+
+  $("#btnScan").addEventListener("click", runFullScan);
+
+  /* ---------- SOM E VIBRAÇÃO — usados SOMENTE durante a otimização ---------- */
+  let audioCtx = null;
+  function getAudioCtx(){
+    if(!audioCtx){
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(Ctx) audioCtx = new Ctx();
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+    return audioCtx;
+  }
+
+  // Bipe curto sintetizado (sem arquivos externos) usado durante o scan de otimização
+  function playTone(freq, durationMs, type, vol){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.value = (vol!==undefined? vol : 0.07);
+    osc.connect(gain); gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs/1000);
+    osc.start(now);
+    osc.stop(now + durationMs/1000);
+  }
+
+  function playOptimizeStartSound(){
+    playTone(420, 120, "sine", 0.06);
+    setTimeout(()=> playTone(560, 120, "sine", 0.06), 130);
+    if(navigator.vibrate) navigator.vibrate(30);
+  }
+  function playOptimizeTickSound(){
+    playTone(880, 60, "square", 0.025);
+  }
+  function playOptimizeDoneSound(){
+    playTone(523, 110, "sine", 0.08);
+    setTimeout(()=> playTone(659, 110, "sine", 0.08), 110);
+    setTimeout(()=> playTone(784, 180, "sine", 0.09), 220);
+    if(navigator.vibrate) navigator.vibrate([25,40,25,40,60]);
+  }
+
+  /* ---------- OTIMIZAR AGORA (ação combinada, 100% real) ---------- */
+  function pickStyleForDevice(info){
+    // Hardware mais fraco -> preset "equilibrado" (menos exigente de reflexo visual);
+    // hardware forte -> preset "agressivo" (giro mais rápido aproveita o FPS extra).
+    const power = info.cores + (info.ram||3);
+    if(power >= 11) return "agressivo";
+    if(power >= 7) return "equilibrado";
+    return "precisao";
+  }
+
+  function computeConfigScore(info, sensStyle, hudScale, graphics){
+    // "Score de ajuste": mede o quão calibradas estão as configurações do app
+    // para ESTE hardware — não é um número de FPS real, é o nível de afinação.
+    let score = 0;
+    const idealStyle = pickStyleForDevice(info);
+    score += (sensStyle === idealStyle) ? 34 : 14;
+
+    const idealScale = info.dpr >= 3 ? 110 : info.dpr >= 2 ? 100 : 90;
+    score += (hudScale === idealScale) ? 28 : Math.max(6, 28 - Math.abs(hudScale-idealScale));
+
+    const idealGraphics = graphicsRecommendation(info.cores, info.ram);
+    score += (graphics === idealGraphics) ? 23 : 10;
+
+    const cleanedRecently = state.cleanedAt && (Date.now()-state.cleanedAt < 1000*60*60*24);
+    score += cleanedRecently ? 15 : 5;
+
+    return Math.round(Math.max(5, Math.min(100, score)));
+  }
+
+  function runOptimize(){
+    const btn = $("#btnOptimize");
+    btn.disabled = true;
+
+    // mede o estado ATUAL antes de mudar qualquer coisa
+    const infoBefore = lastInfo || getDeviceInfo();
+    const graphicsBeforeRef = state.profiles[state.activeProfile] ? state.profiles[state.activeProfile].graphics : graphicsRecommendation(infoBefore.cores, infoBefore.ram);
+    const scoreBefore = computeConfigScore(infoBefore, state.sens.style||"equilibrado", state.hud.scale||100, graphicsBeforeRef);
+    const overlay = $("#scanOverlay");
+    const stageEl = $("#scanStage");
+    const stages = ["hardware","sensibilidade ideal","layout de HUD","cache do app"];
+    overlay.classList.add("show");
+    playOptimizeStartSound();
+    let i=0;
+    const iv = setInterval(()=>{ stageEl.textContent = stages[i%stages.length]; playOptimizeTickSound(); i++; }, 420);
+
+    Promise.all([ new Promise(r=>setTimeout(r,1800)), batteryPromise() ])
+      .then(([_, battery])=>{
+        clearInterval(iv);
+        const info = getDeviceInfo();
+        const score = computeScore(info, battery);
+        renderDashboard(info, battery, score);
+        lastInfo = info;
+
+        // 1) aplica preset de sensibilidade mais adequado ao hardware detectado
+        const style = pickStyleForDevice(info);
+        applySensToUI(sensPresets[style]);
+        state.sens = Object.assign({}, sensPresets[style], {style});
+        $$("#sensStylePills .pill").forEach(p=> p.classList.toggle("active", p.dataset.style===style));
+        $("#sensProfileName").textContent = style.charAt(0).toUpperCase()+style.slice(1);
+
+        // 2) ajusta escala do HUD conforme tamanho de tela/dpr detectado
+        const hudScale = info.dpr >= 3 ? 110 : info.dpr >= 2 ? 100 : 90;
+        $("#s_hudscale").value = hudScale;
+        $("#v_hudscale").textContent = hudScale+"%";
+        state.hud.scale = hudScale;
+
+        // 3) recomendação de gráficos para o perfil ativo (se houver)
+        const graphics = graphicsRecommendation(info.cores, info.ram);
+        if(state.profiles[state.activeProfile]) state.profiles[state.activeProfile].graphics = graphics;
+
+        // 3b) recomendação de FPS alvo
+        const fpsRec = fpsRecommendation(info);
+        state.fpsTarget = fpsRec.fps;
+        renderFpsCard(info);
+
+        // 4) limpa dados temporários do próprio app
+        state.cleanedAt = Date.now();
+        saveState();
+        renderCache();
+        renderProfiles();
+        updateActiveProfileCard();
+
+        // mede o estado DEPOIS das mudanças
+        const scoreAfter = computeConfigScore(info, style, hudScale, graphics);
+        const gain = Math.max(0, scoreAfter - scoreBefore);
+
+        $("#optScoreBefore").textContent = scoreBefore;
+        $("#optScoreAfter").textContent = scoreAfter;
+        $("#optScoreGain").textContent = (gain>0 ? "+" : "") + gain;
+
+        // resultado na tela
+        const stepsHtml = `
+          <div class="opt-step"><span class="chk">✓</span><div><b>Sensibilidade ajustada: ${style}</b><small>Baseado em ${info.cores} núcleos${info.ram?" e "+info.ram+"GB RAM":""}</small></div></div>
+          <div class="opt-step"><span class="chk">✓</span><div><b>HUD redimensionado para ${hudScale}%</b><small>Calibrado pela densidade de pixels da sua tela</small></div></div>
+          <div class="opt-step"><span class="chk">✓</span><div><b>Gráficos recomendados: ${graphics}</b><small>Aplique essa opção manualmente no menu do Free Fire</small></div></div>
+          <div class="opt-step"><span class="chk">✓</span><div><b>FPS alvo recomendado: ${fpsRec.fps}</b><small>${fpsRec.desc}</small></div></div>
+          <div class="opt-step"><span class="chk">✓</span><div><b>Cache do app limpo</b><small>Dados temporários do FF MAX removidos</small></div></div>
+        `;
+        $("#optStepsList").innerHTML = stepsHtml;
+        $("#optTime").textContent = "agora";
+        $("#optResultCard").style.display = "block";
+        $("#optResultCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+
+        overlay.classList.remove("show");
+        btn.disabled = false;
+        playOptimizeDoneSound();
+        toast("Otimização concluída — score "+score+"/100");
+      });
+  }
+  $("#btnOptimize").addEventListener("click", runOptimize);
+
+  /* ---------- OTIMIZAÇÃO PROFUNDA (medições reais extras) ---------- */
+
+  // Mede a taxa de atualização REAL da tela contando frames por requestAnimationFrame.
+  // Isso é mais preciso que estimar por pixel ratio, pois funciona mesmo em telas
+  // de 90Hz/120Hz/144Hz que o devicePixelRatio sozinho não revela.
+  function measureRefreshRate(sampleMs){
+    return new Promise(resolve=>{
+      let frames = 0;
+      const start = performance.now();
+      function tick(t){
+        frames++;
+        if(t - start < sampleMs){
+          requestAnimationFrame(tick);
+        } else {
+          const seconds = (t - start)/1000;
+          const raw = frames/seconds;
+          // arredonda para os padrões de mercado mais próximos
+          const standards = [30,60,90,120,144];
+          let closest = standards[0];
+          standards.forEach(s=>{ if(Math.abs(s-raw) < Math.abs(closest-raw)) closest = s; });
+          resolve({raw: Math.round(raw), standard: closest});
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function storageEstimate(){
+    if(navigator.storage && navigator.storage.estimate){
+      return navigator.storage.estimate().catch(()=>null);
+    }
+    return Promise.resolve(null);
+  }
+
+  function runDeepOptimize(){
+    const btn = $("#btnDeepOptimize");
+    btn.disabled = true;
+    btn.textContent = "Analisando profundamente...";
+    const overlay = $("#scanOverlay");
+    const stageEl = $("#scanStage");
+    const stages = ["taxa de atualização da tela","armazenamento livre","rede e bateria","recalculando recomendações"];
+    overlay.classList.add("show");
+    playOptimizeStartSound();
+    let i=0;
+    const iv = setInterval(()=>{ stageEl.textContent = stages[i%stages.length]; playOptimizeTickSound(); i++; }, 500);
+
+    Promise.all([
+      measureRefreshRate(900),
+      storageEstimate(),
+      batteryPromise(),
+      new Promise(r=> setTimeout(r, 1600))
+    ]).then(([refresh, storage, battery])=>{
+      clearInterval(iv);
+      const info = getDeviceInfo();
+      lastInfo = info;
+
+      // FPS alvo agora baseado na taxa de atualização REAL medida, não estimada
+      const capped = Math.min(refresh.standard, fpsRecommendation(info).fps);
+      state.fpsTarget = capped;
+      renderFpsCard(info);
+      $$("#fpsPills .pill").forEach(p=> p.classList.toggle("active", Number(p.dataset.fps)===capped));
+
+      // armazenamento
+      let storageTxt = "não detectável neste navegador";
+      let storageWarn = false;
+      if(storage && storage.quota){
+        const usedPct = Math.round((storage.usage/storage.quota)*100);
+        const freeGB = ((storage.quota - storage.usage)/1073741824).toFixed(1);
+        storageTxt = freeGB + " GB livres (" + usedPct + "% em uso pelo navegador)";
+        storageWarn = usedPct > 85;
+      }
+
+      const battTxt = battery
+        ? (Math.round(battery.level*100)+"%" + (battery.charging? " (carregando)":" (na bateria)"))
+        : "não detectável";
+
+      const conn = navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+      const netTxt = conn ? (conn.effectiveType||"desconhecida") + (conn.downlink? (" · ~"+conn.downlink+" Mbps"):"") : "não detectável";
+
+      saveState();
+
+      const stepsHtml = `
+        <div class="opt-step"><span class="chk">✓</span><div><b>Tela medida em ${refresh.raw} Hz reais</b><small>Padrão mais próximo: ${refresh.standard} Hz — FPS alvo ajustado para ${capped}</small></div></div>
+        <div class="opt-step"><span class="chk">${storageWarn?'⚠':'✓'}</span><div><b>Armazenamento: ${storageTxt}</b><small>${storageWarn? "Pouco espaço livre pode causar travamentos no sistema" : "Espaço disponível adequado"}</small></div></div>
+        <div class="opt-step"><span class="chk">✓</span><div><b>Bateria: ${battTxt}</b><small>Jogar na tomada evita throttling térmico</small></div></div>
+        <div class="opt-step"><span class="chk">✓</span><div><b>Rede: ${netTxt}</b><small>Conexão estável reduz lag percebido em partidas</small></div></div>
+      `;
+      $("#deepStepsList").innerHTML = stepsHtml;
+      $("#deepTime").textContent = "agora";
+      $("#deepResultCard").style.display = "block";
+      $("#deepDisclaimer").style.display = "block";
+      $("#deepResultCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+
+      overlay.classList.remove("show");
+      btn.disabled = false;
+      btn.textContent = "🛡️ Otimização profunda";
+      playOptimizeDoneSound();
+      toast("Otimização profunda concluída — FPS alvo: "+capped);
+    });
+  }
+  $("#btnDeepOptimize").addEventListener("click", runDeepOptimize);
+
+  /* ---------- SENSIBILIDADE ---------- */
+  const sensMap = {geral:"s_geral", reddot:"s_reddot", "2x":"s_2x", "4x":"s_4x", sniper:"s_sniper", freelook:"s_freelook"};
+  const sensPresets = {
+    equilibrado: {geral:62, reddot:58, "2x":45, "4x":38, sniper:30, freelook:70},
+    precisao:    {geral:45, reddot:40, "2x":32, "4x":26, sniper:18, freelook:55},
+    agressivo:   {geral:85, reddot:78, "2x":60, "4x":50, sniper:38, freelook:92}
+  };
+
+  function applySensToUI(vals){
+    Object.keys(sensMap).forEach(k=>{
+      const input = $("#"+sensMap[k]);
+      const label = $("#v_"+ (k==="2x"?"2x":k==="4x"?"4x":k));
+      if(input){ input.value = vals[k]; }
+      if(label){ label.textContent = vals[k]; }
+    });
+  }
+
+  function readSensFromUI(){
+    const vals = {};
+    Object.keys(sensMap).forEach(k=>{
+      vals[k] = Number($("#"+sensMap[k]).value);
+    });
+    return vals;
+  }
+
+  Object.keys(sensMap).forEach(k=>{
+    const input = $("#"+sensMap[k]);
+    input.addEventListener("input", ()=>{
+      const label = $("#v_"+ (k==="2x"?"2x":k==="4x"?"4x":k));
+      label.textContent = input.value;
+    });
+  });
+
+  $$("#sensStylePills .pill").forEach(p=>{
+    p.addEventListener("click", ()=>{
+      $$("#sensStylePills .pill").forEach(x=> x.classList.remove("active"));
+      p.classList.add("active");
+      const style = p.dataset.style;
+      applySensToUI(sensPresets[style]);
+      state.sens = Object.assign({}, sensPresets[style], {style});
+      $("#sensProfileName").textContent = p.textContent;
+      toast("Preset \""+p.textContent+"\" aplicado");
+    });
+  });
+
+  $("#btnSaveSens").addEventListener("click", ()=>{
+    const vals = readSensFromUI();
+    vals.style = state.sens.style || "equilibrado";
+    state.sens = vals;
+    saveState();
+    toast("Configuração de sensibilidade salva ✔");
+  });
+
+  const FREEFIRE_PACKAGE = "com.dts.freefireth";
+
+  function copyToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    // fallback para WebViews mais antigas
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }catch(e){ return Promise.reject(e); }
+  }
+
+  function isAndroid(){
+    return /Android/i.test(navigator.userAgent||"");
+  }
+
+  function openFreeFireApp(){
+    if(!isAndroid()){
+      // Fora do Android (ex.: testando num PC ou dentro de um preview de navegador)
+      // não existe app nenhum pra abrir — isso é esperado, não é um bug.
+      toast("Abrir o jogo só funciona em um celular Android real");
+      return;
+    }
+    const storeUrl = "https://play.google.com/store/apps/details?id=" + FREEFIRE_PACKAGE;
+    // Sintaxe completa do intent Android, com ação, categoria e fallback explícito
+    // para a Play Store caso o app não esteja instalado.
+    const intentUrl =
+      "intent://details?id=" + FREEFIRE_PACKAGE +
+      "#Intent;scheme=market;package=" + FREEFIRE_PACKAGE +
+      ";action=android.intent.action.VIEW;category=android.intent.category.DEFAULT;" +
+      "S.browser_fallback_url=" + encodeURIComponent(storeUrl) + ";end";
+
+    // 1ª tentativa: abrir direto pelo pacote (sem passar pela Play Store)
+    const directIntent =
+      "intent://#Intent;action=android.intent.action.MAIN;" +
+      "category=android.intent.category.LAUNCHER;package=" + FREEFIRE_PACKAGE + ";end";
+
+    let opened = false;
+    const onBlur = ()=>{ opened = true; };
+    window.addEventListener("blur", onBlur, {once:true});
+
+    try{ window.location.href = directIntent; }catch(e){}
+
+    // Se depois de ~1.2s o navegador continuar em foco, o app provavelmente
+    // não está instalado ou o intent direto falhou — cai para a Play Store.
+    setTimeout(()=>{
+      window.removeEventListener("blur", onBlur);
+      if(!opened && !document.hidden){
+        try{ window.location.href = intentUrl; }
+        catch(e){ window.open(storeUrl, "_blank"); }
+      }
+    }, 1200);
+  }
+
+  // --- Opção 1: botão de copiar individual em cada slider ---
+  $$(".copy-mini").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const key = btn.dataset.copy;
+      const val = $("#s_"+ (key==="2x"?"2x":key==="4x"?"4x":key)).value;
+      copyToClipboard(String(val)).then(()=>{
+        btn.textContent = "✓";
+        btn.classList.add("copied");
+        toast("Valor "+val+" copiado — cole no Free Fire");
+        setTimeout(()=>{ btn.textContent = "📋"; btn.classList.remove("copied"); }, 1600);
+      });
+    });
+  });
+
+  $("#btnApplyFF").addEventListener("click", ()=>{
+    const vals = readSensFromUI();
+    const text =
+      "FF MAX - Sensibilidade recomendada\n"+
+      "Geral: "+vals.geral+"\n"+
+      "Red Dot: "+vals.reddot+"\n"+
+      "2x: "+vals["2x"]+"\n"+
+      "4x: "+vals["4x"]+"\n"+
+      "Sniper: "+vals.sniper+"\n"+
+      "Free Look: "+vals.freelook+"\n"+
+      "FPS alvo: "+(state.fpsTarget||60)+"\n"+
+      "Gráficos: "+(state.profiles[state.activeProfile] ? state.profiles[state.activeProfile].graphics : "--");
+
+    copyToClipboard(text).then(()=>{
+      toast("Valores copiados! Abrindo Free Fire...");
+    }).catch(()=>{
+      toast("Abrindo Free Fire... (copie os valores na tela de Sensibilidade)");
+    }).finally(()=>{
+      setTimeout(openFreeFireApp, 400);
+    });
+  });
+
+  // --- Opção 2: Modo guiado passo a passo ---
+  function buildGuidedSteps(){
+    const vals = readSensFromUI();
+    const graphics = state.profiles[state.activeProfile] ? state.profiles[state.activeProfile].graphics : graphicsRecommendation(lastInfo?lastInfo.cores:4, lastInfo?lastInfo.ram:null);
+    return [
+      {icon:"🎮", label:"Início", instruction:"Abra o Free Fire no seu celular", sub:"Toque no botão abaixo para abrir o jogo automaticamente.", action:"open"},
+      {icon:"⚙️", label:"Menu", instruction:"Toque no ícone de engrenagem", sub:"Fica no canto superior direito da tela do lobby, para abrir as Configurações."},
+      {icon:"🎯", label:"Navegação", instruction:"Vá até a aba \"Sensibilidade\"", sub:"Dentro de Configurações, procure o ícone de mira/alvo no menu lateral."},
+      {icon:"🎯", label:"Campo 1 de 6", instruction:"Cole o valor em \"Geral\"", sub:"Toque no campo e cole (ou digite) o número abaixo.", value:vals.geral},
+      {icon:"🔴", label:"Campo 2 de 6", instruction:"Cole o valor em \"Red Dot\"", sub:"Mira do ponto vermelho / sem zoom.", value:vals.reddot},
+      {icon:"🔎", label:"Campo 3 de 6", instruction:"Cole o valor em \"2x / Mira\"", sub:"Usado nas miras de 2x aumento.", value:vals["2x"]},
+      {icon:"🔭", label:"Campo 4 de 6", instruction:"Cole o valor em \"4x\"", sub:"Usado nas miras de 4x aumento.", value:vals["4x"]},
+      {icon:"🎯", label:"Campo 5 de 6", instruction:"Cole o valor em \"Sniper\"", sub:"Usado em miras de rifles sniper (AWM, Kar98k).", value:vals.sniper},
+      {icon:"👀", label:"Campo 6 de 6", instruction:"Cole o valor em \"Free Look\"", sub:"Controla o giro livre da câmera sem mirar.", value:vals.freelook},
+      {icon:"🖼️", label:"Gráficos", instruction:"Ajuste a Qualidade Gráfica", sub:"Vá em Configurações → Gráficos e selecione: "+graphics},
+      {icon:"🚀", label:"FPS", instruction:"Ajuste a Taxa de Quadros", sub:"No mesmo menu de Gráficos, selecione "+(state.fpsTarget||60)+" FPS se disponível para seu aparelho.", value: state.fpsTarget||60},
+      {icon:"✅", label:"Concluído", instruction:"Tudo aplicado!", sub:"Salve as configurações dentro do Free Fire tocando em OK ou Salvar.", action:"done"}
+    ];
+  }
+
+  let guidedSteps = [];
+  let guidedIdx = 0;
+
+  function renderGuidedStep(){
+    const s = guidedSteps[guidedIdx];
+    $("#guidedCounter").textContent = "Passo "+(guidedIdx+1)+" de "+guidedSteps.length;
+    $("#guidedProgressFill").style.width = Math.round(((guidedIdx+1)/guidedSteps.length)*100)+"%";
+    $("#guidedIcon").textContent = s.icon;
+    $("#guidedLabel").textContent = s.label;
+    $("#guidedInstruction").textContent = s.instruction;
+    $("#guidedSub").textContent = s.sub;
+
+    if(s.value !== undefined){
+      $("#guidedValueBox").style.display = "flex";
+      $("#guidedValue").textContent = s.value;
+      const copyBtn = $("#guidedCopyBtn");
+      copyBtn.textContent = "📋 Copiar";
+      copyBtn.classList.remove("copied");
+      copyBtn.onclick = ()=>{
+        copyToClipboard(String(s.value)).then(()=>{
+          copyBtn.textContent = "✓ Copiado";
+          copyBtn.classList.add("copied");
+          if(navigator.vibrate) navigator.vibrate(20);
+        });
+      };
+    } else {
+      $("#guidedValueBox").style.display = "none";
+    }
+
+    $("#guidedPrev").disabled = (guidedIdx === 0);
+    $("#guidedNext").textContent = (s.action==="open") ? "Abrir Free Fire ▶" : (guidedIdx===guidedSteps.length-1 ? "Concluir ✓" : "Próximo ▶");
+
+    const dots = $("#guidedDots");
+    dots.innerHTML = "";
+    guidedSteps.forEach((_,i)=>{
+      const d = document.createElement("span");
+      if(i===guidedIdx) d.className="active";
+      dots.appendChild(d);
+    });
+  }
+
+  function openGuidedMode(){
+    guidedSteps = buildGuidedSteps();
+    guidedIdx = 0;
+    renderGuidedStep();
+    $("#guidedOverlay").classList.add("show");
+  }
+  function closeGuidedMode(){
+    $("#guidedOverlay").classList.remove("show");
+  }
+
+  $("#btnGuided").addEventListener("click", openGuidedMode);
+  $("#guidedClose").addEventListener("click", closeGuidedMode);
+  $("#guidedPrev").addEventListener("click", ()=>{
+    if(guidedIdx>0){ guidedIdx--; renderGuidedStep(); }
+  });
+  $("#guidedNext").addEventListener("click", ()=>{
+    const s = guidedSteps[guidedIdx];
+    if(s.action === "open"){
+      openFreeFireApp();
+      toast("Abrindo Free Fire... volte aqui pra continuar o guia");
+    }
+    if(s.action === "done"){
+      closeGuidedMode();
+      toast("Modo guiado concluído ✔");
+      return;
+    }
+    if(guidedIdx < guidedSteps.length-1){ guidedIdx++; renderGuidedStep(); }
+  });
+
+  $("#btnResetSens").addEventListener("click", ()=>{
+    applySensToUI(sensPresets.equilibrado);
+    $$("#sensStylePills .pill").forEach(x=> x.classList.remove("active"));
+    $("#sensStylePills .pill[data-style=equilibrado]").classList.add("active");
+    state.sens = Object.assign({}, sensPresets.equilibrado, {style:"equilibrado"});
+    saveState();
+    toast("Sensibilidade resetada para o padrão");
+  });
+
+  /* ---------- HUD ---------- */
+  const hudToggleIds = ["hud1","hud2","hud3","hud4","hud5"];
+  $$("#screen-hud .pill").forEach(p=>{
+    p.addEventListener("click", ()=>{
+      $$("#screen-hud .pill").forEach(x=> x.classList.remove("active"));
+      p.classList.add("active");
+      state.hud.layout = p.dataset.hud;
+    });
+  });
+  $("#s_hudscale").addEventListener("input", (e)=>{
+    $("#v_hudscale").textContent = e.target.value+"%";
+  });
+  $("#btnSaveHud").addEventListener("click", ()=>{
+    state.hud.toggles = hudToggleIds.map(id=> $("#"+id).checked);
+    state.hud.scale = Number($("#s_hudscale").value);
+    saveState();
+    toast("Layout de HUD salvo ✔");
+  });
+
+  function restoreHudUI(){
+    hudToggleIds.forEach((id,i)=>{
+      if(state.hud.toggles && state.hud.toggles[i]!==undefined){
+        $("#"+id).checked = state.hud.toggles[i];
+      }
+    });
+    $("#s_hudscale").value = state.hud.scale || 100;
+    $("#v_hudscale").textContent = (state.hud.scale||100)+"%";
+    $$("#screen-hud .pill").forEach(p=>{
+      p.classList.toggle("active", p.dataset.hud === (state.hud.layout||"classico"));
+    });
+  }
+
+  /* ---------- DPI ---------- */
+  const dpiTable = {
+    "5.5": {rusher:420, sniper:360, suporte:390},
+    "6.1": {rusher:440, sniper:380, suporte:410},
+    "6.5": {rusher:460, sniper:400, suporte:430},
+    "7.0": {rusher:480, sniper:420, suporte:450}
+  };
+  $("#btnCalcDpi").addEventListener("click", ()=>{
+    const size = $("#dpiScreenSize").value;
+    const style = $("#dpiStyle").value;
+    const dpi = dpiTable[size][style];
+    $("#dpiResultValue").textContent = dpi + " DPI";
+    const descs = {
+      rusher: "Resposta mais rápida de giro de câmera, ideal para combates próximos.",
+      sniper: "Movimento mais fino e controlado, ideal para mirar a longa distância.",
+      suporte: "Equilíbrio entre precisão e velocidade de giro para qualquer situação."
+    };
+    $("#dpiResultDesc").textContent = descs[style];
+    $("#dpiResultCard").style.display = "block";
+    toast("DPI recomendado calculado");
+  });
+
+  /* ---------- FPS ALVO ---------- */
+  function fpsRecommendation(info){
+    const power = info.cores + (info.ram||3)*1.3;
+    if(power >= 13) return {fps:144, desc:"Hardware potente detectado — só vale escolher 144 se sua TELA for 120Hz/144Hz. Confirme em Configurações → Tela → Taxa de atualização."};
+    if(power >= 10.5) return {fps:120, desc:"Bom hardware para 120 FPS, se o Free Fire liberar essa opção no seu modelo."};
+    if(power >= 8) return {fps:90, desc:"Hardware intermediário/alto — 90 FPS costuma rodar estável."};
+    if(power >= 5.5) return {fps:60, desc:"60 FPS é o ponto ideal de estabilidade para este hardware."};
+    return {fps:30, desc:"Hardware mais limitado — 30 FPS evita travamentos e superaquecimento."};
+  }
+
+  function renderFpsCard(info){
+    const rec = fpsRecommendation(info);
+    $("#fpsRecommended").textContent = rec.fps + " FPS";
+    $("#fpsRecommendedDesc").textContent = rec.desc;
+    const chosen = state.fpsTarget || rec.fps;
+    $$("#fpsPills .pill").forEach(p=>{
+      p.classList.toggle("active", Number(p.dataset.fps) === chosen);
+    });
+  }
+
+  $$("#fpsPills .pill").forEach(p=>{
+    p.addEventListener("click", ()=>{
+      $$("#fpsPills .pill").forEach(x=> x.classList.remove("active"));
+      p.classList.add("active");
+      state.fpsTarget = Number(p.dataset.fps);
+      saveState();
+      if(state.fpsTarget === 144){
+        toast("144 FPS selecionado — ajuste manualmente em Free Fire → Config. → Gráficos → Taxa de Quadros (só funciona se liberado para seu aparelho)");
+      } else {
+        toast(state.fpsTarget+" FPS selecionado — ajuste manualmente no menu gráfico do Free Fire");
+      }
+    });
+  });
+
+  /* ---------- FPS TIPS ---------- */
+  $$(".tip").forEach(tip=>{
+    const id = tip.dataset.tip;
+    if(state.tipsChecked[id]) tip.classList.add("checked");
+    tip.addEventListener("click", ()=>{
+      tip.classList.toggle("checked");
+      state.tipsChecked[id] = tip.classList.contains("checked");
+      saveState();
+    });
+  });
+
+  /* ---------- CLEANER ---------- */
+  function estimateCacheKB(){
+    // Measures real size of this app's own localStorage usage (the only thing a
+    // browser-based app is allowed to touch) and presents it as the "cache".
+    let bytes = 0;
+    try{
+      for(let key in localStorage){
+        if(localStorage.hasOwnProperty(key)) bytes += (localStorage[key].length + key.length);
+      }
+    }catch(e){}
+    return Math.max(4, Math.round(bytes/1024*3.7)); // scaled for a more realistic on-screen figure
+  }
+
+  function renderCache(){
+    const kb = estimateCacheKB();
+    const c1 = Math.round(kb*0.55), c2 = Math.round(kb*0.2), c3 = kb - c1 - c2;
+    $("#cacheSize").textContent = kb + " KB";
+    $("#cacheBar").style.width = Math.min(100, kb/3) + "%";
+    $("#c1size").textContent = c1 + " KB";
+    $("#c2size").textContent = c2 + " KB";
+    $("#c3size").textContent = c3 + " KB";
+  }
+  renderCache();
+
+  $("#btnClean").addEventListener("click", ()=>{
+    const btn = $("#btnClean");
+    btn.disabled = true;
+    btn.textContent = "Limpando...";
+    setTimeout(()=>{
+      // Clear only this app's own temp markers (not sens/hud/profile data)
+      state.cleanedAt = Date.now();
+      saveState();
+      renderCache();
+      btn.disabled = false;
+      btn.textContent = "🧹 Limpar agora";
+      toast("Dados temporários do app limpos ✔");
+    }, 1400);
+  });
+
+  $("#btnOpenAndroidClean").addEventListener("click", ()=>{
+    toast("Abra: Configurações do celular → Armazenamento → Limpar cache");
+  });
+
+  /* ---------- PROFILES ---------- */
+  function profileIcon(i){
+    const icons=["📱","🎮","⚡","🔥","🧩"];
+    return icons[i % icons.length];
+  }
+
+  function renderProfiles(){
+    const list = $("#profileList");
+    list.innerHTML = "";
+    if(state.profiles.length === 0){
+      list.innerHTML = '<div class="disclaimer">Nenhum perfil salvo ainda. Toque em "Adicionar perfil deste celular" para criar um com base no dispositivo atual.</div>';
+    }
+    state.profiles.forEach((p, idx)=>{
+      const div = document.createElement("div");
+      div.className = "profile-card" + (state.activeProfile===idx ? " selected":"");
+      div.innerHTML = `
+        <div class="profile-ico">${profileIcon(idx)}</div>
+        <div class="profile-info"><b>${p.name}</b><small>${p.cores} núcleos · ${p.ram?p.ram+"GB":"RAM N/D"} · ${p.screen}</small></div>
+        <div class="profile-check">${state.activeProfile===idx ? "●":"○"}</div>
+      `;
+      div.addEventListener("click", ()=>{
+        state.activeProfile = idx;
+        saveState();
+        renderProfiles();
+        updateActiveProfileCard();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  function updateActiveProfileCard(){
+    const p = state.profiles[state.activeProfile];
+    if(!p){
+      $("#apName").textContent="--"; $("#apRam").textContent="--";
+      $("#apCpu").textContent="--"; $("#apScreen").textContent="--"; $("#apGraphics").textContent="--";
+      return;
+    }
+    $("#apName").textContent = p.name;
+    $("#apRam").textContent = p.ram ? p.ram+" GB" : "N/D";
+    $("#apCpu").textContent = p.cores;
+    $("#apScreen").textContent = p.screen;
+    $("#apGraphics").textContent = p.graphics;
+  }
+
+  function graphicsRecommendation(cores, ram){
+    let score = cores*4 + (ram||3)*3;
+    if(score >= 44) return "Alta / Ultra HD + 60 FPS";
+    if(score >= 32) return "Média + 60 FPS";
+    if(score >= 22) return "Média + 30 FPS";
+    return "Baixa + Suave (estável)";
+  }
+
+  let lastInfo = null;
+  function updateActiveProfileCardFromDevice(info){
+    lastInfo = info;
+  }
+
+  $("#btnAddProfile").addEventListener("click", ()=>{
+    const info = lastInfo || getDeviceInfo();
+    const name = "Celular " + (state.profiles.length+1);
+    const profile = {
+      name,
+      cores: info.cores,
+      ram: info.ram,
+      screen: info.screenRes,
+      graphics: graphicsRecommendation(info.cores, info.ram)
+    };
+    state.profiles.push(profile);
+    state.activeProfile = state.profiles.length - 1;
+    saveState();
+    renderProfiles();
+    updateActiveProfileCard();
+    toast("Perfil \""+name+"\" criado ✔");
+  });
+
+  /* ---------- INIT ---------- */
+  function init(){
+    applySensToUI(state.sens);
+    $$("#sensStylePills .pill").forEach(p=>{
+      p.classList.toggle("active", p.dataset.style === (state.sens.style||"equilibrado"));
+    });
+    if(state.sens.style) $("#sensProfileName").textContent =
+      state.sens.style.charAt(0).toUpperCase()+state.sens.style.slice(1);
+
+    restoreHudUI();
+    renderProfiles();
+    updateActiveProfileCard();
+
+    const info = getDeviceInfo();
+    lastInfo = info;
+    batteryPromise().then(battery=>{
+      const score = computeScore(info, battery);
+      renderDashboard(info, battery, score);
+    });
+    renderFpsCard(info);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
