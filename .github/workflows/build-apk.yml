@@ -8,45 +8,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar projeto
+      - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Configurar Node
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Configurar Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Configurar Android
+      - name: Setup Android
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: npm install
 
-      - name: Criar arquivos web
+      - name: Build web files
         run: npm run build
 
-      - name: Preparar aplicativo
+      - name: Prepare app
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Gerar APK
+      - name: Generate APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Salvar APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FFMAXOTIMIZADOR-APK
